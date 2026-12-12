@@ -31,7 +31,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .app{position:relative;z-index:1;height:100%;height:100dvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0) max(14px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0) max(14px,env(safe-area-inset-left,0px))}
 header{display:flex;align-items:center;gap:10px;padding:14px 2px 10px}
 .brand{display:flex;align-items:center;gap:10px;flex:1}
-.brand h1{font:400 30px/1 "Secular One",Rubik,sans-serif;margin:0}
+.brand h1{font:400 clamp(22px,7vw,30px)/1 "Secular One",Rubik,sans-serif;margin:0;white-space:nowrap}
 .brand svg{width:34px;height:34px;flex:none;filter:drop-shadow(0 0 6px rgba(63,224,197,.6))}
 .ib{width:44px;height:44px;border-radius:14px;border:1.5px solid var(--edge);background:var(--panel);color:var(--ink);display:grid;place-items:center;position:relative}
 .ib svg{width:22px;height:22px}
@@ -84,7 +84,8 @@ input.box::selection{background:transparent}
 .box.fx{border-style:dashed;border-color:#3e5868;background:transparent;display:grid;place-items:center;color:var(--muted)}
 .fill.ltr .box{font-family:"JetBrains Mono",monospace}
 .box:disabled{opacity:1;-webkit-text-fill-color:#fff}
-.fill.ok .box{border-color:var(--acc);background:rgba(63,224,197,.12);box-shadow:0 0 10px rgba(63,224,197,.3)}
+.fill.ok{gap:8px 14px;margin:12px 0 0}
+.fill.ok .box{width:clamp(30px,8vw,38px);height:clamp(38px,10vw,44px);font-size:21px;border-color:var(--acc);background:rgba(63,224,197,.12);box-shadow:0 0 10px rgba(63,224,197,.3)}
 .fill.no{animation:sh .35s}
 @keyframes sh{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
 .dash{font:700 26px/50px Rubik;padding:0 1px;color:var(--muted)}
@@ -99,16 +100,17 @@ input.box::selection{background:transparent}
 .btn:disabled{opacity:.4;cursor:default}
 .hint{background:rgba(255,207,90,.08);border:1px solid rgba(255,207,90,.3);border-radius:14px;padding:10px 14px;margin-top:10px}
 .hint b{display:block;font-size:14px;color:var(--yel)}
-.expl{border-top:1.5px dashed var(--edge);margin-top:18px;padding-top:14px}
+.expl{border-top:1.5px dashed var(--edge);margin-top:14px;padding-top:10px}
 .expl h3{margin:0 0 4px;font:400 19px/1.3 "Secular One",Rubik,sans-serif;color:var(--acc)}
 .expl p{margin:0}
-.code1{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0}
-.code1>span{display:flex;flex-direction:column;align-items:center;min-width:38px;padding:5px 6px 4px;border:1.5px solid var(--accd);border-radius:10px;background:rgba(63,224,197,.06)}
-.code1 b{font:700 18px/1.1 "JetBrains Mono",monospace;color:var(--acc)}
-.code1 i{font:700 18px/1.2 Rubik,sans-serif;font-style:normal;color:#fff}
-.code1 em{font-style:normal;font-weight:700;color:#fff;margin-inline-start:4px}
+.codes{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0 8px}
+.code1{display:flex;align-items:center;gap:4px}
+.code1>span{display:flex;flex-direction:column;align-items:center;min-width:28px;padding:2px 4px 1px;border:1.5px solid var(--accd);border-radius:10px;background:rgba(63,224,197,.06)}
+.code1 b{font:700 13px/1 "JetBrains Mono",monospace;color:var(--acc)}
+.code1 i{font:700 15px/1.05 Rubik,sans-serif;font-style:normal;color:#fff}
+.code1 em{font-style:normal;font-weight:700;font-size:15px;color:#fff;margin-inline-start:2px}
 .solimg{display:block;width:100%;max-width:420px;height:auto;margin:14px auto 0;border-radius:14px;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.4)}
-.yt{display:flex;align-items:center;gap:16px;margin-top:16px;padding:12px 10px;border:1.5px solid var(--edge);border-radius:16px;background:var(--bg);color:var(--ink);text-decoration:none}
+.yt{display:flex;align-items:center;gap:16px;margin-top:12px;padding:10px;border:1.5px solid var(--edge);border-radius:16px;background:var(--bg);color:var(--ink);text-decoration:none}
 .yt:focus-visible{outline:2px solid var(--yel);outline-offset:2px}
 .ytimg{position:relative;flex:none;width:clamp(150px,52%,220px);aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#1d2b35;transform:rotate(-3deg);box-shadow:0 6px 16px rgba(0,0,0,.45),0 0 0 2px rgba(255,255,255,.08);transition:transform .2s}
 .yt:hover .ytimg,.yt:focus-visible .ytimg{transform:rotate(0)}
@@ -134,9 +136,9 @@ input.box::selection{background:transparent}
 .wheel text{font-weight:700;pointer-events:none}
 .tap{cursor:pointer}
 .got{transition:transform .5s,opacity .5s;transform:scale(.3) translateY(-60%);opacity:0}
-footer{display:flex;gap:10px;padding:10px 0 14px}
-footer .btn{flex:1}
-footer .btn.back{flex:0 0 auto;background:var(--panel);color:var(--ink);border:1.5px solid var(--edge)}
+footer{display:flex;justify-content:space-between;gap:10px;padding:10px 0 14px}
+footer .btn{flex:0 0 auto;min-width:132px}
+footer .btn.back{background:var(--panel);color:var(--ink);border:1.5px solid var(--edge)}
 .sheet{position:fixed;inset:0;background:rgba(2,6,9,.7);display:flex;align-items:flex-end;justify-content:center;z-index:5}
 .sheet[hidden]{display:none}
 .pane{background:var(--panel);border:1.5px solid var(--edge);border-bottom:0;width:100%;max-width:560px;max-height:92%;overflow-y:auto;border-radius:24px 24px 0 0;padding:18px 18px calc(20px + env(safe-area-inset-bottom,0px))}
@@ -151,7 +153,7 @@ footer .btn.back{flex:0 0 auto;background:var(--panel);color:var(--ink);border:1
 .small{font-size:14px;color:var(--muted)}
 .ver{text-align:center;margin:14px 0 0;opacity:.8}
 .rot{display:flex;justify-content:center;gap:10px;margin-top:6px}
-.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);width:max-content;max-width:90vw;background:var(--acc);color:#04201b;padding:10px 18px;border-radius:14px;z-index:9;font-weight:700;max-width:90%;text-align:center;box-shadow:0 0 20px rgba(63,224,197,.4)}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:90vw;background:var(--acc);color:#04201b;padding:10px 18px;border-radius:14px;z-index:9;font-weight:700;max-width:90%;text-align:center;box-shadow:0 0 20px rgba(63,224,197,.4)}
 .toast[hidden]{display:none}
 .upd{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(92vw,520px);z-index:8;display:flex;align-items:center;gap:12px;background:var(--yel);color:#1a1405;border-radius:16px;padding:10px 10px 10px 16px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .upd[hidden]{display:none}
@@ -169,11 +171,10 @@ footer .btn.back{flex:0 0 auto;background:var(--panel);color:var(--ink);border:1
 .fl{display:block;font-size:14px;font-weight:500;color:var(--muted);margin:12px 0 6px}
 .fin{width:100%;font:16px/1.5 Rubik,sans-serif;color:var(--ink);background:#081016;border:1.5px solid #2f4757;border-radius:12px;padding:10px 12px;resize:vertical}
 .fin:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px rgba(63,224,197,.18)}
-.score{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
+.score{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .score button{min-height:44px;border-radius:10px;border:1.5px solid var(--edge);background:var(--bg);font:700 16px "JetBrains Mono",monospace;padding:0}
 .score button[aria-checked=true]{background:var(--yel);border-color:var(--yel);color:#1a1405}
 .score button:focus-visible,.fin:focus-visible{outline:2px solid var(--yel);outline-offset:2px}
-@media(max-width:420px){.score{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .send{width:100%;margin-top:14px;text-decoration:none}
 .send[aria-disabled=true]{opacity:.45}
 .fb .small{margin-top:8px;text-align:center}
@@ -231,7 +232,7 @@ footer .btn.back{flex:0 0 auto;background:var(--panel);color:var(--ink);border:1
 <script>
 {
 /* the game's version: raise it together with version.json after every change */
-const APP_VERSION="4.9";
+const APP_VERSION="5.0";
 const INNER=["ק","א","ט","ו","פ","ש","ד","ג","כ","ע","ר","י","ח","ל","ז","ס","נ","ה","ב","צ","מ","ת"];
 const OUTER="AQFERTYUIOPSDGHJKLZNVB".split("");
 const N=22, STEP=360/N;
@@ -253,7 +254,7 @@ const C=[
 {n:8,k:"אביזר",wheel:true},
 {n:9,k:"חידה",html:`<p>חזרו לקלף מספר 1 כדי לגלות מיהי הדמות המורכבת מהאותיות שנראות קצת אחרת.</p><p>מדובר ב:</p>`,a:"ביאליק",h:["אותיות בגופן אחר","סה״כ 6 אותיות שונות"],x:"כתיבת האותיות המיוחדות לפי הסדר יוצרת את השם ביאליק."},
 {n:10,k:"חידה",html:`<p>${ref(PREV,"ביאליק")} מוכר גם בכינויו:</p>`,a:"המשורר הלאומי",lab:[12,11,10,9,8,7,6,5,4,3,2,1],h:["במה הוא עסק?","המשורר ה…"],x:"ביאליק ידוע בכינויו ״המשורר הלאומי״. שימו לב למספרים מתחת לאותיות, הם עוד יעזרו לכם."},
-{n:11,k:"חידה",html:`<div class="cipher" aria-label="10 1 4 6, 4 9 6 12"><div class="grp"><b>10</b><b>1</b><b>4</b><b>6</b></div><div class="grp"><b>4</b><b>9</b><b>6</b><b>12</b></div></div><p style="text-align:center">מי שר את השיר?</p>`,a:"שלמה ארצי",h:["המספרים מייצגים אותיות","שם השיר: ״האיש ההוא״, מוכר גם בשורת הפתיחה: ״איפה ישנם עוד אנשים כמו האיש ההוא״"],x:`לפי המספרים מתחת לאותיות בקלף הקודם:${code("6ה 4א 1י 10ש")}${code("12ה 6ה 9ו 4א")}השיר ״האיש ההוא״ נכתב על ידי נתן יונתן ומבוצע על ידי שלמה ארצי.`,yt:["iKkQr5OxkfM","״האיש ההוא״"]},
+{n:11,k:"חידה",html:`<div class="cipher" aria-label="10 1 4 6, 4 9 6 12"><div class="grp"><b>10</b><b>1</b><b>4</b><b>6</b></div><div class="grp"><b>4</b><b>9</b><b>6</b><b>12</b></div></div><p style="text-align:center">מי שר את השיר?</p>`,a:"שלמה ארצי",h:["המספרים מייצגים אותיות","שם השיר: ״האיש ההוא״, מוכר גם בשורת הפתיחה: ״איפה ישנם עוד אנשים כמו האיש ההוא״"],x:`<span class="codes">${code("6ה 4א 1י 10ש")}${code("12ה 6ה 9ו 4א")}</span>״האיש ההוא״ של נתן יונתן, בביצוע שלמה ארצי.`,yt:["iKkQr5OxkfM","״האיש ההוא״"]},
 {n:12,k:"חידה",html:`<p>${ref(PREV,"שלמה ארצי")} יחד עם ריטה, שרים את השיר:</p>`,a:"שניים",h:["ככה זה כשיש…","מסתבר, זה תמיד פעמיים"],x:"״שניים״ הוא גם שמו של האלבום הכפול המצליח של שלמה ארצי משנת 1996.",yt:["7XXVyVBEiBc","״שניים״"]},
 {n:13,k:"חידה",art:true,html:`<p style="text-align:center">איזה פתגם מסתתר כאן?</p>`,a:"טובים [השניים] מן האחד",alt:["טוביםהשנייםמןהאחד"],h:["קשור לעבודת צוות","שניים זה יותר טוב"],x:"עבודה שמבצעים יחד טובה יותר מעבודה שכל אחד עושה לבד."},
 {n:14,k:"חידה",html:`<p>${ref("הפתגם מהקלף הקודם","טובים השניים מן האחד")} לקוח במקור מספר:</p>`,a:"קהלת",h:["מן המקורות","ספר עם הרבה משפטי חוכמה"],x:"מקורו בספר קהלת, פרק ד׳ פסוק ט׳. הוא מבטא את היתרון שבעבודת צוות."},
@@ -378,7 +379,7 @@ function render(){
       const lab=c.lab?`<span class="lab">${c.lab[x.idx]}</span>`:"";
       if(ok)return `<div class="cell"><span class="box">${x.ch}</span>${lab}</div>`;
       return `<div class="cell"><input class="box" data-i="${x.idx}" ${attrs} aria-label="אות ${x.idx+1} מתוך ${P.count}" value="${cells[x.idx]?esc(cells[x.idx]):ZW}">${lab}</div>`;
-    }).join("")+`</div>`).join("")+`</div></div><p class="msg${ok?" ok":""}" id="msg">${ok?"נכון! הקלף הבא נפתח.":""}</p>`;
+    }).join("")+`</div>`).join("")+`</div></div>${ok?"":`<p class="msg" id="msg"></p>`}`;
     if(!ok){
       h+=`<div class="row">${c.tool?`<button class="btn" id="openTool">פתיחת המפענח</button>`:""}<button class="btn ghost" id="check">בדיקה</button></div>`;
       const hn=S.hints[c.n]||0;
@@ -403,6 +404,7 @@ const GAME_URL="https://bettergil.github.io/secret-challenge/";
 const YUMMI="https://www.yummi.co.il/c/zohar_b";
 function renderDone(){
   const fb=S.fb||(S.fb={name:"",score:0,note:""});
+  if(fb.score>5)fb.score=0;   // scores were 1-10 before version 5.0
   main.innerHTML=`<article class="card done"><svg width="90" height="90" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M9 16.5l4.5 4.5L23 11" fill="none" stroke="#3fe0c5" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
   <h2>המשימה הושלמה</h2>
   <p>קוד הפריצה אומת. צוות הפריצה עשה את זה!</p><div class="code">ZDYSFHDB</div>
@@ -412,7 +414,7 @@ function renderDone(){
     <label class="fl" for="fbName">השם שלכם</label>
     <input class="fin" id="fbName" type="text" autocomplete="name" enterkeyhint="next" maxlength="60" value="${esc(fb.name)}">
     <span class="fl" id="fbScoreL">ציון</span>
-    <div class="score" role="radiogroup" aria-labelledby="fbScoreL">${Array.from({length:10},(_,k)=>`<button type="button" role="radio" data-s="${k+1}" aria-checked="${fb.score===k+1}">${k+1}</button>`).join("")}</div>
+    <div class="score" role="radiogroup" aria-labelledby="fbScoreL">${Array.from({length:5},(_,k)=>`<button type="button" role="radio" data-s="${k+1}" aria-checked="${fb.score===k+1}">${k+1}</button>`).join("")}</div>
     <label class="fl" for="fbNote">משהו להוסיף? (לא חובה)</label>
     <textarea class="fin" id="fbNote" rows="3" maxlength="600">${esc(fb.note)}</textarea>
     <a class="btn send" id="fbSend" href="#" aria-disabled="true">שליחה במייל</a>
@@ -434,13 +436,13 @@ function renderDone(){
     fb.name=name.value.trim();fb.note=note.value.trim();save();
     const ready=fb.name&&fb.score;
     send.setAttribute("aria-disabled",ready?"false":"true");
-    const body=`שם: ${fb.name}\nציון: ${fb.score} מתוך 10\n${fb.note?"\n"+fb.note+"\n":""}`;
+    const body=`שם: ${fb.name}\nציון: ${fb.score} מתוך 5\n${fb.note?"\n"+fb.note+"\n":""}`;
     send.href=ready?`mailto:${MAIL}?subject=${encodeURIComponent("האתגר הסודי – ציון מ"+fb.name)}&body=${encodeURIComponent(body)}`:"#";
   };
   name.addEventListener("input",upd);note.addEventListener("input",upd);
   main.querySelectorAll(".score button").forEach(b=>b.onclick=()=>{fb.score=+b.dataset.s;main.querySelectorAll(".score button").forEach(x=>x.setAttribute("aria-checked",x===b?"true":"false"));upd()});
   send.addEventListener("click",e=>{
-    if(send.getAttribute("aria-disabled")==="true"){e.preventDefault();toast(!fb.name?"כתבו קודם את השם שלכם":"בחרו ציון מ־1 עד 10");(!fb.name?name:main.querySelector(".score button")).focus();return}
+    if(send.getAttribute("aria-disabled")==="true"){e.preventDefault();toast(!fb.name?"כתבו קודם את השם שלכם":"בחרו ציון מ־1 עד 5");(!fb.name?name:main.querySelector(".score button")).focus();return}
     setTimeout(()=>toast("תודה! אם המייל לא נפתח, כתבו ל־"+MAIL),400);
   });
   $("fb").addEventListener("submit",e=>e.preventDefault());
@@ -461,7 +463,10 @@ function check(c,auto){
   if(cells.some(x=>!x)){if(!auto){msg.className="msg no";msg.textContent="חסרות עוד אותיות"}return}
   msg.className="msg no";msg.textContent="לא בדיוק. אפשר ללחוץ על כל משבצת ולתקן רק אותה.";fill.classList.remove("no");void fill.offsetWidth;fill.classList.add("no");
 }
-function solve(c){S.solved[c.n]=true;S.max=Math.max(S.max,c.n+1);save();render();toast(c.n===LAST?"הקוד נכון! לחצו על ״פריצה!״":"פוענח! אפשר להמשיך")}
+function solve(c){S.solved[c.n]=true;S.max=Math.max(S.max,c.n+1);save();render();
+  // on a short screen, bring the end of the solution (the video or picture) into view
+  {const ex=main.querySelector(".expl");if(ex&&ex.getBoundingClientRect().bottom>main.getBoundingClientRect().bottom)requestAnimationFrame(()=>ex.scrollIntoView({block:"end",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}))}
+  toast(c.n===LAST?"הקוד נכון! לחצו על ״פריצה!״":"פוענח! אפשר להמשיך")}
 
 function bind(c){
   if(c.wheel&&!S.wheel){const g=$("grab");const take=()=>{g.classList.add("got");setTimeout(()=>{S.wheel=true;S.max=Math.max(S.max,9);save();render();$("toolBtn").classList.add("pulse");toast("גלגל האותיות נשמר בתיבת האביזרים")},450)};g.onclick=take;g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();take()}}}
@@ -520,6 +525,8 @@ function bind(c){
   const hb=$("hintBtn");if(hb)hb.onclick=()=>{S.hints[c.n]=(S.hints[c.n]||0)+1;save();render()};
   const rv=$("reveal");if(rv){let armed=false;rv.onclick=()=>{if(!armed){armed=true;rv.textContent="בטוחים? לחצו שוב לחשיפה";return}S.typed[c.n]=P.ans.split("");solve(c)}}
   const ot=$("openTool");if(ot)ot.onclick=openTool;
+  // the card opens ready to type: the first empty box is selected and the phone keyboard comes up
+  {const k=cells.findIndex(x=>!x);pick(k<0?P.count-1:k)}
 }
 
 function go(n){S.cur=Math.max(1,Math.min(n,LAST+1));S.max=Math.max(S.max,S.cur);save();render()}
