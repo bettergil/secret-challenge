@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>
 /* fonts load in the background: without internet, or on a slow line, the game opens at once with system fonts */
-{const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Secular+One&family=Rubik:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap";document.head.appendChild(l)}
+{const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Secular+One&family=Frank+Ruhl+Libre:wght@700&family=Rubik:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap";document.head.appendChild(l)}
 </script>
 <style>
 /* VOICE  occasion: a family break-in game, cool and a little mysterious, never scary
@@ -54,8 +54,8 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:2px 0 12px}
 .kind{font:400 20px/1 "Secular One",Rubik,sans-serif;color:var(--ink)}
 .txt p{margin:0 0 12px}
 .txt b{font-weight:700;color:#fff}
-.cur{display:inline-block;height:1em;vertical-align:-.15em;overflow:visible}
-.cur path{fill:none;stroke:currentColor;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+/* the special letters on card 1: ordinary printed letters in a serif face, so ב never reads as כ, even without internet (David / Times as fallback) */
+.sp{font:700 1.14em/1 "Frank Ruhl Libre","David","Times New Roman",serif;color:#fff}
 .quote{font:400 24px/1.35 "Secular One",Rubik,sans-serif;text-align:center;margin:8px 0 16px;color:#fff}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 14px;padding:0;list-style:none}
 .opts li{border:1.5px solid var(--edge);background:var(--bg);border-radius:12px;padding:8px 12px}
@@ -194,7 +194,7 @@ footer .btn.back{flex:0 0 auto;background:var(--panel);color:var(--ink);border:1
 <script>
 {
 /* the game's version: raise it together with version.json after every change */
-const APP_VERSION="3";
+const APP_VERSION="4";
 const INNER=["ק","א","ט","ו","פ","ש","ד","ג","כ","ע","ר","י","ח","ל","ז","ס","נ","ה","ב","צ","מ","ת"];
 const OUTER="AQFERTYUIOPSDGHJKLZNVB".split("");
 const N=22, STEP=360/N;
@@ -202,8 +202,7 @@ const N=22, STEP=360/N;
 const EYE=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>`;
 const ref=(label,ans)=>`<button type="button" class="ref" aria-label="${label}: לחצו כדי להציג">${EYE}<span>${label}</span><span class="pop" role="tooltip">${ans}</span></button>`;
 const PREV="התשובה מהקלף הקודם";
-const CUR={"ב":[70,"M10 30C40 10 66 22 64 50C62 74 46 85 22 85L6 86"],"י":[34,"M8 22C28 16 32 38 12 50"],"א":[76,"M12 22C9 46 15 70 27 85M66 28C36 16 30 80 64 85"],"ל":[66,"M10 85C50 80 62 50 40 42C22 36 26 8 56 -6"],"ק":[66,"M14 32C40 10 66 26 58 48C52 60 36 58 28 48M28 34L22 112"]};
-const cur=ch=>`<svg class="cur" style="width:${CUR[ch][0]/100}em" viewBox="0 0 ${CUR[ch][0]} 100" role="img" aria-label="${ch}"><path d="${CUR[ch][1]}"/></svg>`;
+const cur=ch=>`<span class="sp">${ch}</span>`;
 const C=[
 {n:1,k:"תדריך",html:`<p>שימו ל${cur("ב")}!</p><p>${cur("י")}ש לפתוח את הקלפים ${cur("א")}חד אחרי השני, ${cur("ל")}פי הסדר. כל קלף נפתח רק אחרי שפתרתם את הקודם. בסדר?</p><p>${cur("י")}ופי… למ${cur("ק")}ומות, היכון, רוץ…</p>`},
 {n:2,k:"תדריך",html:`<p>שלום חברים,</p><p>איזה כיף שאתם איתנו. אז במקום סתם להתבטל, תידרשו לשנות קצת את החשיבה ולהצית כמה תאים אפורים.</p><p>אתם בוודאי נבחרת מנצחת, אז אין מה לדאוג. נבחרתם להיות חלק מצוות הפריצה המעולה שלנו.</p><p>קחו נשימה עמוקה…</p>`},
@@ -213,7 +212,7 @@ const C=[
 {n:6,k:"חימום · פתרון",html:`<p>יפה מאוד, התשובה היא כמובן <span class="chip">רוחש</span>, או <span class="chip">שחור</span>.</p><div class="expl" style="margin-top:6px"><h3>איך פותרים?</h3><p>קוראים כל מילה מהסוף להתחלה: כתום, אדום, לבן, חום, אפור. כל מילה היא צבע, ו״רוחש״ הפוך הוא ״שחור״.</p></div><p style="margin-top:14px">הקלף הבא הוא קריטי להצלחת המשימה, נא להתרכז. מוכנים? אפשר להמשיך…</p>`},
 {n:7,k:"תדריך",html:`<p>בין אם אתם רעבים או שבעים, את המשימה צריך לבצע.</p><p>בקלף הבא מחכה לכם <b>גלגל האותיות</b>. הוא ישמש אתכם בהמשך, אז שמרו עליו טוב.</p><p>געו בו כדי לשמור אותו בתיבת האביזרים, ואז עברו לקלף שאחריו. הוא לא פחות חשוב…</p>`},
 {n:8,k:"אביזר",wheel:true},
-{n:9,k:"חידה",html:`<p>חזרו לקלף מספר 1 כדי לגלות מיהי הדמות המורכבת מהאותיות שנראות קצת אחרת.</p><p>מדובר ב:</p>`,a:"ביאליק",h:["אותיות כתיב","סה״כ 6 אותיות שונות"],x:"כתיבת האותיות המיוחדות לפי הסדר יוצרת את השם ביאליק."},
+{n:9,k:"חידה",html:`<p>חזרו לקלף מספר 1 כדי לגלות מיהי הדמות המורכבת מהאותיות שנראות קצת אחרת.</p><p>מדובר ב:</p>`,a:"ביאליק",h:["אותיות בגופן אחר","סה״כ 6 אותיות שונות"],x:"כתיבת האותיות המיוחדות לפי הסדר יוצרת את השם ביאליק."},
 {n:10,k:"חידה",html:`<p>${ref(PREV,"ביאליק")} מוכר גם בכינויו:</p>`,a:"המשורר הלאומי",lab:[12,11,10,9,8,7,6,5,4,3,2,1],h:["במה הוא עסק?","המשורר ה…"],x:"ביאליק ידוע בכינויו ״המשורר הלאומי״. שימו לב למספרים מתחת לאותיות, הם עוד יעזרו לכם."},
 {n:11,k:"חידה",html:`<div class="cipher" aria-label="10 1 4 6, 4 9 6 12"><div class="grp"><b>10</b><b>1</b><b>4</b><b>6</b></div><div class="grp"><b>4</b><b>9</b><b>6</b><b>12</b></div></div><p style="text-align:center">מי שר את השיר?</p>`,a:"שלמה ארצי",h:["המספרים מייצגים אותיות","שם השיר: ״האיש ההוא״, מוכר גם בשורת הפתיחה: ״איפה ישנם עוד אנשים כמו האיש ההוא״"],x:"לפי המספרים מהקלף הקודם, 10146 = האיש ו־49612 = ההוא. השיר ״האיש ההוא״ נכתב על ידי נתן יונתן ומבוצע על ידי שלמה ארצי."},
 {n:12,k:"חידה",html:`<p>${ref(PREV,"שלמה ארצי")} יחד עם ריטה, שרים את השיר:</p>`,a:"שניים",h:["ככה זה כשיש…","מסתבר, זה תמיד פעמיים"],x:"״שניים״ הוא גם שמו של האלבום הכפול המצליח של שלמה ארצי משנת 1996."},
