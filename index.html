@@ -107,6 +107,7 @@ input.box::selection{background:transparent}
 .code1 b{font:700 18px/1.1 "JetBrains Mono",monospace;color:var(--acc)}
 .code1 i{font:700 18px/1.2 Rubik,sans-serif;font-style:normal;color:#fff}
 .code1 em{font-style:normal;font-weight:700;color:#fff;margin-inline-start:4px}
+.solimg{display:block;width:100%;max-width:420px;height:auto;margin:14px auto 0;border-radius:14px;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.4)}
 .yt{display:flex;align-items:center;gap:16px;margin-top:16px;padding:12px 10px;border:1.5px solid var(--edge);border-radius:16px;background:var(--bg);color:var(--ink);text-decoration:none}
 .yt:focus-visible{outline:2px solid var(--yel);outline-offset:2px}
 .ytimg{position:relative;flex:none;width:clamp(150px,52%,220px);aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#1d2b35;transform:rotate(-3deg);box-shadow:0 6px 16px rgba(0,0,0,.45),0 0 0 2px rgba(255,255,255,.08);transition:transform .2s}
@@ -210,7 +211,7 @@ footer .btn.back{flex:0 0 auto;background:var(--panel);color:var(--ink);border:1
 <script>
 {
 /* the game's version: raise it together with version.json after every change */
-const APP_VERSION="4.6";
+const APP_VERSION="4.7";
 const INNER=["ק","א","ט","ו","פ","ש","ד","ג","כ","ע","ר","י","ח","ל","ז","ס","נ","ה","ב","צ","מ","ת"];
 const OUTER="AQFERTYUIOPSDGHJKLZNVB".split("");
 const N=22, STEP=360/N;
@@ -241,7 +242,7 @@ const C=[
 {n:17,k:"חידה",html:`<p>כשאתה מפיל את ${ref("המילה השנייה של הפתרון מהקלף הקודם","המלך")} אתה בדרך כלל מנצח ב:</p>`,a:"שח-מט",h:["משחק שולחן","אסור לאבד את המלך"],x:"״מט״ במשחק שח־מט פירושו שהמלך הופל על ידי היריב.",yt:["RH-67doTLU0","״שח־מט״"]},
 {n:18,k:"חידה",html:`<p>בחוקי המשחק של ${ref(PREV,"שח־מט")}, מי תמיד מתחיל?</p>`,a:"{ה}לבן",h:["אחד הצבעים","לא השחור"],x:"בשח־מט המסע הראשון הוא תמיד של הלבן, ולכן ללבן יש יתרון קטנטן על השחור."},
 {n:19,k:"חידה",flags:true,html:`<p>${ref(PREV,"לבן")} מופיע בדגל של:</p>`,a:"יוון",h:["קליספרה","אפחריסטו"],x:"מבין ארבעת הדגלים, רק בדגל יוון יש לבן (לצד הכחול)."},
-{n:20,k:"חידה",html:`<p>בשפה הרשמית של ${ref(PREV,"יוון")} האות הראשונה היא:</p>`,a:"אלפא",h:["גם סוג של מכונית","השנייה היא בטא"],x:"אלפא היא האות הראשונה באלפבית היווני, עוד מהמאה השמינית לפני הספירה."},
+{n:20,k:"חידה",html:`<p>בשפה הרשמית של ${ref(PREV,"יוון")} האות הראשונה היא:</p>`,a:"אלפא",h:["גם סוג של מכונית","השנייה היא בטא"],x:"אלפא היא האות הראשונה באלפבית היווני, עוד מהמאה השמינית לפני הספירה.",img:["greek-alphabet.jpg","האלפבית היווני: 24 האותיות, גדולות וקטנות, עם שם כל אות. הראשונה היא אלפא."]},
 {n:21,k:"חידה",html:`<p>מצאו מילה משותפת:</p><p class="quote">${ref(PREV,"אלפא")}, ספר, משפט</p>`,a:"בית",h:["שם של קיבוץ","יש גם בית חולים, בית שימוש ובית שחי"],x:"המילה המשותפת: בית אלפא, בית ספר ובית משפט."},
 {n:22,k:"קוד הפריצה",html:`<p>כל הכבוד! הגעתם לקלף האחרון.</p><p>פתחו את <b>מפענח הצפנים</b> בתיבת האביזרים. גלגל האותיות כבר מונח בתוכו.</p><p class="quote" style="direction:ltr">N = ${ref(PREV,"בית")}</p><p class="big">הישראלים</p>`,a:"ZDYSFHDB",ltr:true,tool:true,h:["N שווה לאות הראשונה של התשובה הקודמת: ב","סובבו את הגלגל הפנימי עד שהאות ב עומדת מול N. אז מצאו כל אות של ״הישראלים״ בגלגל הפנימי וכתבו את האות האנגלית שמולה (ם סופית = מ)."],x:"מציבים N = ב: האות ב עומדת מול N, ואז ה→Z, י→D, ש→Y, ר→S, א→F, ל→H, י→D, ם→B. קוד הפריצה: ZDYSFHDB."}
 ];
@@ -364,7 +365,7 @@ function render(){
       for(let i=0;i<hn;i++)h+=`<div class="hint"><b>רמז ${i+1}</b>${c.h[i]}</div>`;
       h+=`<div class="row">${hn<c.h.length?`<button class="btn ghost" id="hintBtn">רמז ${hn+1}</button>`:`<button class="btn ghost" id="reveal">תקועים? הצגת הפתרון</button>`}</div>`;
     }else{
-      h+=`<div class="expl"><h3>הפתרון</h3><p>${c.x}</p>${c.yt?`<a class="yt" href="https://youtu.be/${c.yt[0]}" target="_blank" rel="noopener"><span class="ytimg"><img src="https://i.ytimg.com/vi/${c.yt[0]}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="play" aria-hidden="true"></span></span><span class="ytcap">${c.yt[1]} ביוטיוב<small>youtu.be/${c.yt[0]}</small></span></a>`:""}</div>`;
+      h+=`<div class="expl"><h3>הפתרון</h3><p>${c.x}</p>${c.img?`<img class="solimg" src="${c.img[0]}" alt="${c.img[1]}" loading="lazy">`:""}${c.yt?`<a class="yt" href="https://youtu.be/${c.yt[0]}" target="_blank" rel="noopener"><span class="ytimg"><img src="https://i.ytimg.com/vi/${c.yt[0]}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="play" aria-hidden="true"></span></span><span class="ytcap">${c.yt[1]} ביוטיוב<small>youtu.be/${c.yt[0]}</small></span></a>`:""}</div>`;
     }
   }
   h+=`</article>`;

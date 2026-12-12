@@ -1,7 +1,7 @@
 // The game keeps its files on the device: it opens at once and works without internet.
 // The game checks version.json itself and offers players an update, so VERSION only needs raising when this file or the file list changes.
-const VERSION = 'escape-v3';
-const FILES = ['./', 'index.html', 'version.json', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const VERSION = 'escape-v4';
+const FILES = ['./', 'index.html', 'version.json', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'greek-alphabet.jpg'];
 // install: files come straight from the site, never from the browser's own short-term memory
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION && k !== VERSION + '-fonts').map(k => caches.delete(k)))).then(() => self.clients.claim())));
