@@ -160,6 +160,23 @@ footer .btn.back{flex:0 0 auto;background:var(--panel);color:var(--ink);border:1
 .upd .btn{background:#1a1405;color:var(--yel);min-height:44px;flex:none}
 .done{text-align:center;padding:30px 20px}
 .done h2{font:400 44px/1.05 "Secular One",Rubik,sans-serif;margin:12px 0 6px;color:#fff}
+.bye{font:400 24px/1.3 "Secular One",Rubik,sans-serif;color:#fff;margin:10px 0 4px}
+.bye.big2{font-size:30px;color:var(--acc);margin:22px 0 4px}
+.fb,.share{text-align:start;border-top:1.5px dashed var(--edge);margin-top:16px;padding-top:16px}
+.fb p,.share p{margin:0 0 10px}
+.share p{text-align:center;font-weight:700}
+.share a.btn{text-decoration:none}
+.fl{display:block;font-size:14px;font-weight:500;color:var(--muted);margin:12px 0 6px}
+.fin{width:100%;font:16px/1.5 Rubik,sans-serif;color:var(--ink);background:#081016;border:1.5px solid #2f4757;border-radius:12px;padding:10px 12px;resize:vertical}
+.fin:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px rgba(63,224,197,.18)}
+.score{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
+.score button{min-height:44px;border-radius:10px;border:1.5px solid var(--edge);background:var(--bg);font:700 16px "JetBrains Mono",monospace;padding:0}
+.score button[aria-checked=true]{background:var(--yel);border-color:var(--yel);color:#1a1405}
+.score button:focus-visible,.fin:focus-visible{outline:2px solid var(--yel);outline-offset:2px}
+@media(max-width:420px){.score{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.send{width:100%;margin-top:14px;text-decoration:none}
+.send[aria-disabled=true]{opacity:.45}
+.fb .small{margin-top:8px;text-align:center}
 .done .code{direction:ltr;font:700 clamp(24px,7.5vw,36px)/1 "JetBrains Mono",monospace;letter-spacing:.12em;max-width:100%;color:var(--acc);border:2px solid var(--acc);border-radius:14px;display:inline-block;padding:12px 16px;margin:12px 0;text-shadow:0 0 12px rgba(63,224,197,.7);box-shadow:0 0 18px rgba(63,224,197,.3)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -211,7 +228,7 @@ footer .btn.back{flex:0 0 auto;background:var(--panel);color:var(--ink);border:1
 <script>
 {
 /* the game's version: raise it together with version.json after every change */
-const APP_VERSION="4.7";
+const APP_VERSION="4.8";
 const INNER=["ק","א","ט","ו","פ","ש","ד","ג","כ","ע","ר","י","ח","ל","ז","ס","נ","ה","ב","צ","מ","ת"];
 const OUTER="AQFERTYUIOPSDGHJKLZNVB".split("");
 const N=22, STEP=360/N;
@@ -377,14 +394,56 @@ function render(){
 }
 function canNext(c){if(c.wheel)return S.wheel;if(c.a)return !!S.solved[c.n];return true}
 
+/* where ratings are sent, and the address shared with friends */
+const MAIL="bettergil@gmail.com";
+const GAME_URL="https://bettergil.github.io/secret-challenge/";
 function renderDone(){
+  const fb=S.fb||(S.fb={name:"",score:0,note:""});
   main.innerHTML=`<article class="card done"><svg width="90" height="90" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M9 16.5l4.5 4.5L23 11" fill="none" stroke="#3fe0c5" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
   <h2>המשימה הושלמה</h2>
   <p>קוד הפריצה אומת. צוות הפריצה עשה את זה!</p><div class="code">ZDYSFHDB</div>
-  <p class="small">השלב הבא של המשימה יתווסף כאן בקרוב.</p>
+  <p class="bye">מקווים שנהנתם מהמשחק!</p>
+  <form class="fb" id="fb" novalidate>
+    <p>אנא רשמו את שמכם ותנו ציון, שגם אני אדע מה אתם חושבים.</p>
+    <label class="fl" for="fbName">השם שלכם</label>
+    <input class="fin" id="fbName" type="text" autocomplete="name" enterkeyhint="next" maxlength="60" value="${esc(fb.name)}">
+    <span class="fl" id="fbScoreL">ציון</span>
+    <div class="score" role="radiogroup" aria-labelledby="fbScoreL">${Array.from({length:10},(_,k)=>`<button type="button" role="radio" data-s="${k+1}" aria-checked="${fb.score===k+1}">${k+1}</button>`).join("")}</div>
+    <label class="fl" for="fbNote">משהו להוסיף? (לא חובה)</label>
+    <textarea class="fin" id="fbNote" rows="3" maxlength="600">${esc(fb.note)}</textarea>
+    <a class="btn send" id="fbSend" href="#" aria-disabled="true">שליחה במייל</a>
+    <p class="small" id="fbHelp">ממלאים שם וציון, ואז נפתחת אפליקציית המייל עם הודעה מוכנה.<br>אפשר גם לכתוב ישירות ל־<span dir="ltr">${MAIL}</span></p>
+  </form>
+  <div class="share">
+    <p>מוזמנים לשתף עם חברים</p>
+    <div class="row" style="justify-content:center"><button class="btn" id="shareBtn" type="button">שיתוף המשחק</button><a class="btn ghost" id="waBtn" href="https://wa.me/?text=${encodeURIComponent("משחק בריחה מגניב, ״האתגר הסודי״. נסו לפרוץ! "+GAME_URL)}" target="_blank" rel="noopener">וואטסאפ</a></div>
+  </div>
+  <p class="bye big2">יאללה ביי!</p>
   <div class="row" style="justify-content:center"><button class="btn ghost" id="toCards">חזרה לקלפים</button></div></article>`;
   $("toCards").onclick=()=>go(LAST);
   const nx=$("next");nx.disabled=true;nx.firstChild.textContent="סוף";
+
+  const name=$("fbName"),note=$("fbNote"),send=$("fbSend");
+  const upd=()=>{
+    fb.name=name.value.trim();fb.note=note.value.trim();save();
+    const ready=fb.name&&fb.score;
+    send.setAttribute("aria-disabled",ready?"false":"true");
+    const body=`שם: ${fb.name}\nציון: ${fb.score} מתוך 10\n${fb.note?"\n"+fb.note+"\n":""}`;
+    send.href=ready?`mailto:${MAIL}?subject=${encodeURIComponent("האתגר הסודי – ציון מ"+fb.name)}&body=${encodeURIComponent(body)}`:"#";
+  };
+  name.addEventListener("input",upd);note.addEventListener("input",upd);
+  main.querySelectorAll(".score button").forEach(b=>b.onclick=()=>{fb.score=+b.dataset.s;main.querySelectorAll(".score button").forEach(x=>x.setAttribute("aria-checked",x===b?"true":"false"));upd()});
+  send.addEventListener("click",e=>{
+    if(send.getAttribute("aria-disabled")==="true"){e.preventDefault();toast(!fb.name?"כתבו קודם את השם שלכם":"בחרו ציון מ־1 עד 10");(!fb.name?name:main.querySelector(".score button")).focus();return}
+    setTimeout(()=>toast("תודה! אם המייל לא נפתח, כתבו ל־"+MAIL),400);
+  });
+  $("fb").addEventListener("submit",e=>e.preventDefault());
+  $("shareBtn").onclick=async()=>{
+    const data={title:"האתגר הסודי",text:"משחק בריחה מגניב, נסו לפרוץ!",url:GAME_URL};
+    try{if(navigator.share){await navigator.share(data);return}}catch(e){if(e&&e.name==="AbortError")return}
+    try{await navigator.clipboard.writeText(GAME_URL);toast("הקישור הועתק. אפשר להדביק ולשלוח לחברים")}catch(e){toast(GAME_URL)}
+  };
+  upd();
 }
 
 function check(c,auto){
