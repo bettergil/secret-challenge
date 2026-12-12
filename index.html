@@ -107,9 +107,10 @@ input.box::selection{background:transparent}
 .code1 b{font:700 18px/1.1 "JetBrains Mono",monospace;color:var(--acc)}
 .code1 i{font:700 18px/1.2 Rubik,sans-serif;font-style:normal;color:#fff}
 .code1 em{font-style:normal;font-weight:700;color:#fff;margin-inline-start:4px}
-.yt{display:flex;align-items:center;gap:12px;margin-top:14px;padding:8px;border:1.5px solid var(--edge);border-radius:16px;background:var(--bg);color:var(--ink);text-decoration:none}
+.yt{display:flex;align-items:center;gap:16px;margin-top:16px;padding:12px 10px;border:1.5px solid var(--edge);border-radius:16px;background:var(--bg);color:var(--ink);text-decoration:none}
 .yt:focus-visible{outline:2px solid var(--yel);outline-offset:2px}
-.ytimg{position:relative;flex:none;width:136px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#1d2b35}
+.ytimg{position:relative;flex:none;width:clamp(150px,52%,220px);aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#1d2b35;transform:rotate(-3deg);box-shadow:0 6px 16px rgba(0,0,0,.45),0 0 0 2px rgba(255,255,255,.08);transition:transform .2s}
+.yt:hover .ytimg,.yt:focus-visible .ytimg{transform:rotate(0)}
 .ytimg img{width:100%;height:100%;object-fit:cover;display:block}
 .play{position:absolute;inset:0;margin:auto;width:42px;height:30px;border-radius:9px;background:#e62117;box-shadow:0 2px 8px rgba(0,0,0,.5)}
 .play::after{content:"";position:absolute;inset:0;margin:auto;width:0;height:0;border-style:solid;border-width:7px 0 7px 12px;border-color:transparent transparent transparent #fff;transform:translateX(1px)}
@@ -209,7 +210,7 @@ footer .btn.back{flex:0 0 auto;background:var(--panel);color:var(--ink);border:1
 <script>
 {
 /* the game's version: raise it together with version.json after every change */
-const APP_VERSION="4.4";
+const APP_VERSION="4.5";
 const INNER=["ק","א","ט","ו","פ","ש","ד","ג","כ","ע","ר","י","ח","ל","ז","ס","נ","ה","ב","צ","מ","ת"];
 const OUTER="AQFERTYUIOPSDGHJKLZNVB".split("");
 const N=22, STEP=360/N;
@@ -231,8 +232,8 @@ const C=[
 {n:8,k:"אביזר",wheel:true},
 {n:9,k:"חידה",html:`<p>חזרו לקלף מספר 1 כדי לגלות מיהי הדמות המורכבת מהאותיות שנראות קצת אחרת.</p><p>מדובר ב:</p>`,a:"ביאליק",h:["אותיות בגופן אחר","סה״כ 6 אותיות שונות"],x:"כתיבת האותיות המיוחדות לפי הסדר יוצרת את השם ביאליק."},
 {n:10,k:"חידה",html:`<p>${ref(PREV,"ביאליק")} מוכר גם בכינויו:</p>`,a:"המשורר הלאומי",lab:[12,11,10,9,8,7,6,5,4,3,2,1],h:["במה הוא עסק?","המשורר ה…"],x:"ביאליק ידוע בכינויו ״המשורר הלאומי״. שימו לב למספרים מתחת לאותיות, הם עוד יעזרו לכם."},
-{n:11,k:"חידה",html:`<div class="cipher" aria-label="10 1 4 6, 4 9 6 12"><div class="grp"><b>10</b><b>1</b><b>4</b><b>6</b></div><div class="grp"><b>4</b><b>9</b><b>6</b><b>12</b></div></div><p style="text-align:center">מי שר את השיר?</p>`,a:"שלמה ארצי",h:["המספרים מייצגים אותיות","שם השיר: ״האיש ההוא״, מוכר גם בשורת הפתיחה: ״איפה ישנם עוד אנשים כמו האיש ההוא״"],x:`לפי המספרים מתחת לאותיות בקלף הקודם:${code("6ה 4א 1י 10ש")}${code("12ה 6ה 9ו 4א")}השיר ״האיש ההוא״ נכתב על ידי נתן יונתן ומבוצע על ידי שלמה ארצי.`,yt:"iKkQr5OxkfM"},
-{n:12,k:"חידה",html:`<p>${ref(PREV,"שלמה ארצי")} יחד עם ריטה, שרים את השיר:</p>`,a:"שניים",h:["ככה זה כשיש…","מסתבר, זה תמיד פעמיים"],x:"״שניים״ הוא גם שמו של האלבום הכפול המצליח של שלמה ארצי משנת 1996."},
+{n:11,k:"חידה",html:`<div class="cipher" aria-label="10 1 4 6, 4 9 6 12"><div class="grp"><b>10</b><b>1</b><b>4</b><b>6</b></div><div class="grp"><b>4</b><b>9</b><b>6</b><b>12</b></div></div><p style="text-align:center">מי שר את השיר?</p>`,a:"שלמה ארצי",h:["המספרים מייצגים אותיות","שם השיר: ״האיש ההוא״, מוכר גם בשורת הפתיחה: ״איפה ישנם עוד אנשים כמו האיש ההוא״"],x:`לפי המספרים מתחת לאותיות בקלף הקודם:${code("6ה 4א 1י 10ש")}${code("12ה 6ה 9ו 4א")}השיר ״האיש ההוא״ נכתב על ידי נתן יונתן ומבוצע על ידי שלמה ארצי.`,yt:["iKkQr5OxkfM","״האיש ההוא״"]},
+{n:12,k:"חידה",html:`<p>${ref(PREV,"שלמה ארצי")} יחד עם ריטה, שרים את השיר:</p>`,a:"שניים",h:["ככה זה כשיש…","מסתבר, זה תמיד פעמיים"],x:"״שניים״ הוא גם שמו של האלבום הכפול המצליח של שלמה ארצי משנת 1996.",yt:["7XXVyVBEiBc","״שניים״"]},
 {n:13,k:"חידה",art:true,html:`<p style="text-align:center">איזה פתגם מסתתר כאן?</p>`,a:"טובים [השניים] מן האחד",alt:["טוביםהשנייםמןהאחד"],h:["קשור לעבודת צוות","שניים זה יותר טוב"],x:"עבודה שמבצעים יחד טובה יותר מעבודה שכל אחד עושה לבד."},
 {n:14,k:"חידה",html:`<p>${ref("הפתגם מהקלף הקודם","טובים השניים מן האחד")} לקוח במקור מספר:</p>`,a:"קהלת",h:["מן המקורות","ספר עם הרבה משפטי חוכמה"],x:"מקורו בספר קהלת, פרק ד׳ פסוק ט׳. הוא מבטא את היתרון שבעבודת צוות."},
 {n:15,k:"חידה",html:`<p>יש שם משפט נוסף, ידוע מאוד:</p><p class="quote">כי מה שהיה הוא שיהיה…</p>`,a:"{ו}אין חדש תחת השמש",alt:["ואיןכלחדשתחתהשמש","איןכלחדשתחתהשמש"],h:["ביטוי המתאר מחזוריות","מה שהיה הוא שיהיה"],x:"״ואין כל חדש תחת השמש״ התקבע היטב בשפה העברית כביטוי למחזוריות ולשגרה."},
@@ -363,7 +364,7 @@ function render(){
       for(let i=0;i<hn;i++)h+=`<div class="hint"><b>רמז ${i+1}</b>${c.h[i]}</div>`;
       h+=`<div class="row">${hn<c.h.length?`<button class="btn ghost" id="hintBtn">רמז ${hn+1}</button>`:`<button class="btn ghost" id="reveal">תקועים? הצגת הפתרון</button>`}</div>`;
     }else{
-      h+=`<div class="expl"><h3>הפתרון</h3><p>${c.x}</p>${c.yt?`<a class="yt" href="https://youtu.be/${c.yt}" target="_blank" rel="noopener"><span class="ytimg"><img src="https://i.ytimg.com/vi/${c.yt}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="play" aria-hidden="true"></span></span><span class="ytcap">״האיש ההוא״ ביוטיוב<small>youtu.be/${c.yt}</small></span></a>`:""}</div>`;
+      h+=`<div class="expl"><h3>הפתרון</h3><p>${c.x}</p>${c.yt?`<a class="yt" href="https://youtu.be/${c.yt[0]}" target="_blank" rel="noopener"><span class="ytimg"><img src="https://i.ytimg.com/vi/${c.yt[0]}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="play" aria-hidden="true"></span></span><span class="ytcap">${c.yt[1]} ביוטיוב<small>youtu.be/${c.yt[0]}</small></span></a>`:""}</div>`;
     }
   }
   h+=`</article>`;
