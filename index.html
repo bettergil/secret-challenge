@@ -78,6 +78,8 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:2px 0 12px}
 .hid{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;padding:0;margin:0;color:transparent;background:transparent;caret-color:transparent;cursor:text;z-index:2}
 .fillwrap.focus .box.cur{border-color:var(--acc);box-shadow:0 0 0 3px rgba(63,224,197,.18),0 0 14px rgba(63,224,197,.35)}
 .box{display:inline-grid;place-items:center;width:clamp(32px,9vw,42px);height:clamp(42px,11.5vw,52px);border:2px solid #2f4757;border-radius:10px;background:#081016;color:#fff;text-align:center;font:700 24px/1 Rubik,sans-serif;padding:0;caret-color:var(--acc);transition:border-color .15s,box-shadow .15s}
+input.box{display:block;cursor:pointer;caret-color:transparent;-webkit-user-select:text;user-select:text}
+input.box::selection{background:transparent}
 .box:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(63,224,197,.18),0 0 14px rgba(63,224,197,.35);outline:0}
 .box.fx{border-style:dashed;border-color:#3e5868;background:transparent;display:grid;place-items:center;color:var(--muted)}
 .fill.ltr .box{font-family:"JetBrains Mono",monospace}
@@ -194,7 +196,7 @@ footer .btn.back{flex:0 0 auto;background:var(--panel);color:var(--ink);border:1
 <script>
 {
 /* the game's version: raise it together with version.json after every change */
-const APP_VERSION="4.2";
+const APP_VERSION="4.3";
 const INNER=["ק","א","ט","ו","פ","ש","ד","ג","כ","ע","ר","י","ח","ל","ז","ס","נ","ה","ב","צ","מ","ת"];
 const OUTER="AQFERTYUIOPSDGHJKLZNVB".split("");
 const N=22, STEP=360/N;
@@ -236,7 +238,15 @@ const RKB={};for(const k in KB)if(/[א-ת]/.test(KB[k]))RKB[KB[k]]=k.toUpperCase
 function conv(raw,ltr){let o="";for(let ch of raw.normalize("NFC").replace(/[֑-ׇ]/g,"")){if(ltr){if(/[א-ת]/.test(ch))ch=RKB[ch]||"";ch=ch.toUpperCase();if(/[A-Z]/.test(ch))o+=ch}else{const l=ch.toLowerCase();if(KB[l])ch=KB[l];if(/[א-ת]/.test(ch))o+=ch}}return o}
 function disp(c,P,raw){let v=conv(raw,c.ltr);if(P.prefix&&v.startsWith(P.prefix)&&v.length>P.count)v=v.slice(P.prefix.length);return v.slice(0,P.count)}
 const esc=t=>String(t).replace(/[&<>"']/g,m=>"&#"+m.charCodeAt(0)+";");
-function typedStr(n){const t=S.typed[n];if(Array.isArray(t))return t.map(x=>x||"").join("");return typeof t==="string"?t:""}
+/* every answer box holds one letter; an empty box holds an invisible mark (ZW), so Backspace in it is always noticed, on every phone keyboard */
+const ZW="​";
+function getCells(c,P){
+  const t=S.typed[c.n];let a;
+  if(Array.isArray(t))a=t.map(x=>conv(x||"",c.ltr).slice(0,1));
+  else a=disp(c,P,typeof t==="string"?t:"").split("");   // answers saved by an older version
+  while(a.length<P.count)a.push("");
+  return a.slice(0,P.count);
+}
 
 function parse(a){
   const groups=[];let idx=0;
@@ -322,14 +332,16 @@ function render(){
       :`<div class="txt"><p><b>געו בגלגל</b> כדי לשמור אותו בתיבת האביזרים.</p></div><div class="wheelwrap"><div class="tap" id="grab" role="button" tabindex="0" aria-label="שמירת גלגל האותיות">${wheelSVG(false,"w8")}</div></div>`;
   }
   if(c.a){
-    const P=parse(c.a),raw=typedStr(c.n),t=disp(c,P,raw),ok=!!S.solved[c.n];
+    const P=parse(c.a),ok=!!S.solved[c.n],cells=ok?P.ans.split(""):getCells(c,P);
+    const attrs=`inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="${c.ltr?"characters":"off"}" spellcheck="false" enterkeyhint="done" ${c.ltr?'lang="en" dir="ltr"':'lang="he" dir="rtl"'}`;
     h+=`<div class="fillwrap"><div class="fill${c.ltr?" ltr":""}${ok?" ok":""}" id="fill">`+P.groups.map(g=>`<div class="word">`+g.map(x=>{
       if(x.t==="chip")return `<span class="wchip">${ref(PREV,x.text)}</span>`;
       if(x.t==="dash")return `<span class="dash">-</span>`;
       if(x.t==="fix")return `<div class="cell"><span class="box fx">${x.ch}</span></div>`;
-      const v=ok?x.ch:(t[x.idx]||"");
-      return `<div class="cell"><span class="box${!ok&&x.idx===t.length?" cur":""}" data-i="${x.idx}">${v}</span>${c.lab?`<span class="lab">${c.lab[x.idx]}</span>`:""}</div>`;
-    }).join("")+`</div>`).join("")+`</div>${ok?"":`<input class="hid" id="hid" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="${c.ltr?"characters":"off"}" spellcheck="false" ${c.ltr?'lang="en" dir="ltr"':'lang="he" dir="rtl"'} aria-label="הקלידו כאן את התשובה" value="${esc(raw)}">`}</div><p class="msg${ok?" ok":""}" id="msg">${ok?"נכון! הקלף הבא נפתח.":""}</p>`;
+      const lab=c.lab?`<span class="lab">${c.lab[x.idx]}</span>`:"";
+      if(ok)return `<div class="cell"><span class="box">${x.ch}</span>${lab}</div>`;
+      return `<div class="cell"><input class="box" data-i="${x.idx}" ${attrs} aria-label="אות ${x.idx+1} מתוך ${P.count}" value="${cells[x.idx]?esc(cells[x.idx]):ZW}">${lab}</div>`;
+    }).join("")+`</div>`).join("")+`</div></div><p class="msg${ok?" ok":""}" id="msg">${ok?"נכון! הקלף הבא נפתח.":""}</p>`;
     if(!ok){
       h+=`<div class="row">${c.tool?`<button class="btn" id="openTool">פתיחת המפענח</button>`:""}<button class="btn ghost" id="check">בדיקה</button></div>`;
       const hn=S.hints[c.n]||0;
@@ -359,13 +371,13 @@ function renderDone(){
 }
 
 function check(c,auto){
-  const P=parse(c.a),L=norm(conv(typedStr(c.n),c.ltr)),t=disp(c,P,typedStr(c.n));
-  const cands=[P.ans,P.prefix+P.ans,...(c.alt||[])].map(norm);
-  const msg=$("msg"),fill=$("fill");
-  if(cands.includes(L)){solve(c);return}
-  if(t.length<P.count){if(!auto){msg.className="msg no";msg.textContent="חסרות עוד אותיות"}return}
-  if(auto&&cands.some(x=>x.length>L.length&&x.startsWith(L)))return;
-  {msg.className="msg no";msg.textContent="לא בדיוק. נסו שוב, או קחו רמז.";fill.classList.remove("no");void fill.offsetWidth;fill.classList.add("no")}
+  const P=parse(c.a),cells=getCells(c,P),msg=$("msg"),fill=$("fill");
+  const word=norm(cells.join(""));
+  // accepted: the answer, or another accepted wording that fits the same boxes
+  const cands=[P.ans,...(c.alt||[])].map(norm).filter(x=>x.length===P.count);
+  if(cells.every(x=>x)&&cands.includes(word)){solve(c);return}
+  if(cells.some(x=>!x)){if(!auto){msg.className="msg no";msg.textContent="חסרות עוד אותיות"}return}
+  msg.className="msg no";msg.textContent="לא בדיוק. אפשר ללחוץ על כל משבצת ולתקן רק אותה.";fill.classList.remove("no");void fill.offsetWidth;fill.classList.add("no");
 }
 function solve(c){S.solved[c.n]=true;S.max=Math.max(S.max,c.n+1);save();render();toast(c.n===LAST?"הקוד נכון! לחצו על ״פריצה!״":"פוענח! אפשר להמשיך")}
 
@@ -374,41 +386,57 @@ function bind(c){
   main.querySelectorAll(".ref").forEach(r=>r.onclick=e=>{e.stopPropagation();const o=r.classList.contains("open");main.querySelectorAll(".ref.open").forEach(x=>x.classList.remove("open"));if(!o)r.classList.add("open")});
   if(!c.a||S.solved[c.n])return;
   const P=parse(c.a);
-  const boxes=[...main.querySelectorAll("#fill .box[data-i]")];
-  const hid=$("hid"),wrap=hid.parentNode;
-  const pre=P.prefix;
-  const paint=v=>{boxes.forEach(b=>{const i=+b.dataset.i;b.textContent=v[i]||"";b.classList.toggle("cur",i===Math.min(v.length,P.count-1)&&v.length<P.count)})};
-  hid.addEventListener("focus",()=>{wrap.classList.add("focus");const l=hid.value.length;try{hid.setSelectionRange(l,l)}catch(e){}});
-  hid.addEventListener("blur",()=>wrap.classList.remove("focus"));
-  /* the hidden field never holds letters the boxes don't show: otherwise extra letters hide in it
-     and Backspace seems to do nothing. Longer text stays only while it can still become an accepted answer. */
-  const cands=[P.prefix+P.ans,...(c.alt||[])].map(norm);
-  const maxLen=Math.max(P.count,...cands.map(x=>x.length));
-  const tidy=()=>{
-    let v=conv(hid.value,c.ltr).slice(0,maxLen);
-    const nv=norm(v);
-    if(v.length>P.count&&!cands.some(x=>x.startsWith(nv))){
-      v=(P.prefix&&v.startsWith(P.prefix)?P.prefix:"")+disp(c,P,v);
-    }
-    if(hid.value!==v){hid.value=v;try{hid.setSelectionRange(v.length,v.length)}catch(e){}}
-  };
-  let composing=false,busy=false;
-  const onInput=()=>{
-    if(busy)return;busy=true;
-    if(!composing)tidy();   // while the phone keyboard is still composing a word, only redraw the boxes
-    S.typed[c.n]=hid.value;save();
-    const v=disp(c,P,hid.value);paint(v);
-    $("msg").textContent="";
-    busy=false;
-    if(v.length===P.count)check(c,true);
-  };
-  hid.addEventListener("compositionstart",()=>composing=true);
-  hid.addEventListener("compositionend",()=>{composing=false;onInput()});
-  hid.addEventListener("input",onInput);
-  hid.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();check(c,false)}});
+  const boxes=[...main.querySelectorAll("#fill input.box")];
+  const cells=getCells(c,P);
+  const store=()=>{S.typed[c.n]=cells.slice();save()};
+  const show=i=>{boxes[i].value=cells[i]||ZW};
+  const pick=i=>{i=Math.max(0,Math.min(P.count-1,i));const b=boxes[i];b.focus();try{b.setSelectionRange(0,b.value.length)}catch(e){}};
+  const full=()=>cells.every(x=>x);
+  boxes.forEach((b,i)=>{
+    const sel=()=>{try{b.setSelectionRange(0,b.value.length)}catch(e){}};
+    b.addEventListener("focus",()=>{sel();setTimeout(sel,0)});
+    b.addEventListener("click",sel);
+    b.addEventListener("input",()=>{
+      const raw=b.value.replace(/​/g,"");
+      let v=conv(raw,c.ltr);
+      const old=cells[i];
+      $("msg").textContent="";
+      if(!v){
+        if(raw===""&&!old){            // Backspace in an empty box: step back and erase the letter before it
+          show(i);
+          if(i>0){cells[i-1]="";show(i-1);store();pick(i-1)}
+          return;
+        }
+        cells[i]="";show(i);store();sel();return;   // the box's own letter was erased: stay here
+      }
+      // typed over a letter that was not selected: keep only the new letter
+      if(old&&v.length>1){if(v.startsWith(old))v=v.slice(old.length);else if(v.endsWith(old))v=v.slice(0,-old.length)}
+      // one letter goes in this box; a pasted word fills the boxes after it too
+      let k=i;for(const ch of v){if(k>=P.count)break;cells[k]=ch;show(k);k++}
+      store();
+      const wasFull=full();
+      if(wasFull)check(c,true);
+      if(!S.solved[c.n]){
+        // jump to the next empty box after this one, or the next box when all are full
+        let nx=-1;for(let q=k;q<P.count;q++)if(!cells[q]){nx=q;break}
+        if(nx<0)nx=wasFull?Math.min(k,P.count-1):cells.findIndex(x=>!x);
+        if(nx>=0&&nx!==i)pick(nx);else sel();
+      }
+    });
+    b.addEventListener("keydown",e=>{
+      const fwd=c.ltr?"ArrowRight":"ArrowLeft",back=c.ltr?"ArrowLeft":"ArrowRight";
+      if(e.key==="Enter"){e.preventDefault();check(c,false)}
+      else if(e.key===fwd){e.preventDefault();pick(i+1)}
+      else if(e.key===back){e.preventDefault();pick(i-1)}
+      else if(e.key==="Delete"){e.preventDefault();cells[i]="";show(i);store();sel()}
+      else if(e.key==="Backspace"&&!cells[i]&&!e.isComposing){e.preventDefault();if(i>0){cells[i-1]="";show(i-1);store();pick(i-1)}}
+    });
+  });
+  // a tap on the answer area outside the boxes goes to the first empty box
+  $("fill").addEventListener("click",e=>{if(e.target.closest("input,.ref"))return;const k=cells.findIndex(x=>!x);pick(k<0?P.count-1:k)});
   $("check").onclick=()=>check(c,false);
   const hb=$("hintBtn");if(hb)hb.onclick=()=>{S.hints[c.n]=(S.hints[c.n]||0)+1;save();render()};
-  const rv=$("reveal");if(rv){let armed=false;rv.onclick=()=>{if(!armed){armed=true;rv.textContent="בטוחים? לחצו שוב לחשיפה";return}S.typed[c.n]=P.ans;solve(c)}}
+  const rv=$("reveal");if(rv){let armed=false;rv.onclick=()=>{if(!armed){armed=true;rv.textContent="בטוחים? לחצו שוב לחשיפה";return}S.typed[c.n]=P.ans.split("");solve(c)}}
   const ot=$("openTool");if(ot)ot.onclick=openTool;
 }
 
