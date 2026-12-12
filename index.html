@@ -135,6 +135,11 @@ footer .btn.back{flex:0 0 auto;background:var(--panel);color:var(--ink);border:1
 .rot{display:flex;justify-content:center;gap:10px;margin-top:6px}
 .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);width:max-content;max-width:90vw;background:var(--acc);color:#04201b;padding:10px 18px;border-radius:14px;z-index:9;font-weight:700;max-width:90%;text-align:center;box-shadow:0 0 20px rgba(63,224,197,.4)}
 .toast[hidden]{display:none}
+.upd{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(92vw,520px);z-index:8;display:flex;align-items:center;gap:12px;background:var(--yel);color:#1a1405;border-radius:16px;padding:10px 10px 10px 16px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.upd[hidden]{display:none}
+.upd p{margin:0;flex:1;font-weight:700;line-height:1.35}
+.upd small{display:block;font-weight:500}
+.upd .btn{background:#1a1405;color:var(--yel);min-height:44px;flex:none}
 .done{text-align:center;padding:30px 20px}
 .done h2{font:400 44px/1.05 "Secular One",Rubik,sans-serif;margin:12px 0 6px;color:#fff}
 .done .code{direction:ltr;font:700 clamp(24px,7.5vw,36px)/1 "JetBrains Mono",monospace;letter-spacing:.12em;max-width:100%;color:var(--acc);border:2px solid var(--acc);border-radius:14px;display:inline-block;padding:12px 16px;margin:12px 0;text-shadow:0 0 12px rgba(63,224,197,.7);box-shadow:0 0 18px rgba(63,224,197,.3)}
@@ -182,9 +187,12 @@ footer .btn.back{flex:0 0 auto;background:var(--panel);color:var(--ink);border:1
 </div></div>
 
 <div class="toast" id="toast" hidden></div>
+<div class="upd" id="upd" role="status" hidden><p>יש גרסה חדשה של המשחק<small id="updNote">ההתקדמות שלכם נשמרת.</small></p><button class="btn" id="updBtn">עדכון</button></div>
 
 <script>
 {
+/* the game's version: raise it together with version.json after every change */
+const APP_VERSION="2";
 const INNER=["ק","א","ט","ו","פ","ש","ד","ג","כ","ע","ר","י","ח","ל","ז","ס","נ","ה","ב","צ","מ","ת"];
 const OUTER="AQFERTYUIOPSDGHJKLZNVB".split("");
 const N=22, STEP=360/N;
@@ -462,7 +470,43 @@ document.addEventListener("click",()=>main.querySelectorAll(".ref.open").forEach
 render();
 
 /* on its own site (GitHub Pages) the game keeps a copy on the device, so it opens at once and works without internet */
-try{if("serviceWorker" in navigator&&location.protocol==="https:"&&window.top===window)navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+const ONLINE_APP=location.protocol==="https:"&&window.top===window;
+try{if(ONLINE_APP&&"serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+
+/* new-version alert: on open, on every return to the app and every 5 minutes, version.json is read fresh from the site.
+   If its number differs from APP_VERSION, a banner offers the update. */
+const fresh=f=>fetch(f+"?t="+Date.now(),{cache:"no-store"});
+let checking=false;
+async function checkVersion(){
+  if(!ONLINE_APP||checking||!navigator.onLine)return;
+  checking=true;
+  try{const r=await fresh("version.json");if(r.ok){const j=await r.json();if(j&&j.v&&String(j.v)!==APP_VERSION){$("upd").hidden=false}}}catch(e){}
+  checking=false;
+}
+$("updBtn").onclick=async()=>{
+  const b=$("updBtn");b.disabled=true;b.textContent="מעדכן…";
+  try{
+    const [vr,pr]=await Promise.all([fresh("version.json"),fresh("index.html")]);
+    const v=String((await vr.json()).v),html=await pr.text();
+    if(!pr.ok||!html.includes('APP_VERSION="'+v+'"')){
+      // GitHub can take a few minutes to spread a new version: try again soon
+      $("updNote").textContent="העדכון עוד בדרך לשרת. נסו שוב בעוד דקה.";b.disabled=false;b.textContent="עדכון";return;
+    }
+    if(window.caches){
+      const keys=await caches.keys();
+      for(const k of keys.filter(k=>!k.endsWith("-fonts"))){
+        const c=await caches.open(k),h={headers:{"Content-Type":"text/html; charset=utf-8"}};
+        await c.put("./",new Response(html,h));await c.put("index.html",new Response(html,h));
+      }
+    }
+    try{const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update()}catch(e){}
+  }catch(e){}
+  location.reload();
+};
+checkVersion();
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkVersion()});
+window.addEventListener("online",checkVersion);
+setInterval(checkVersion,5*60*1000);
 }
 </script>
 </body>
